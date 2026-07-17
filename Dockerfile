@@ -2,7 +2,7 @@
 FROM node:20-alpine AS client
 WORKDIR /src/client
 COPY client/package.json client/package-lock.json ./
-RUN npm ci
+RUN npm install --no-audit --no-fund
 COPY client/ ./
 ENV VITE_BASE=/
 RUN npm run build
