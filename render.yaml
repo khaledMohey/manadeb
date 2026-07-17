@@ -3,9 +3,10 @@ services:
     name: wdms
     runtime: docker
     plan: free
+    region: oregon
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /api/health
+    # بدون health check في أول نشر عشان السيرفر المجاني بطيء في الإقلاع
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production

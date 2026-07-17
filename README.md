@@ -10,20 +10,14 @@ npm install
 npm run desktop:dev
 ```
 
-يفتح نافذة Electron ويشغّل الـ API وقاعدة SQLite تلقائياً.
-
 ### تشغيل الويب محلياً
 
 ```powershell
-# API
 dotnet run --project src\WDMS.Api\WDMS.Api.csproj --urls http://127.0.0.1:5000
 
-# React (dev)
 cd client
 npm run dev
 ```
-
-http://localhost:5173
 
 ### بناء للويب (واجهة داخل الـ API)
 
@@ -36,32 +30,41 @@ dotnet run --project src\WDMS.Api\WDMS.Api.csproj --urls http://127.0.0.1:8080
 
 ## النشر المجاني على Render
 
-النظام جاهز كخدمة واحدة (واجهة + API) عبر Docker.
+النظام يُبنى بـ **Docker** (واجهة + API في خدمة واحدة).
+
+### لو Blueprint فشل
+استخدم الطريقة اليدوية (أضمن على الخطة المجانية):
+
+1. من Render → **New** → **Web Service**
+2. اختار الريبو `khaledMohey/manadeb`
+3. الإعدادات:
+   - **Language / Runtime:** `Docker`
+   - **Branch:** `main`
+   - **Region:** أي منطقة قريبة
+   - **Instance type:** `Free`
+   - **Dockerfile Path:** `./Dockerfile`
+4. Environment:
+   - `ASPNETCORE_ENVIRONMENT` = `Production`
+   - `WDMS_DATA_DIR` = `/app/data`
+5. اضغط **Create Web Service** وانتظر البناء (5–10 دقائق أحياناً).
+
+بديل Blueprint: **New → Blueprint** وملف [`render.yaml`](render.yaml) — قد يطلب بطاقة دفع حتى لو الخدمة Free.
 
 ### الحدود
-- الخطة المجانية: السيرفر **ينام** بعد خمول، وأول فتح بعده بطيء.
-- بيانات **SQLite** على Render ممكن تضيع عند إعادة النشر — اعمل نسخ احتياطي دوري.
+- السيرفر ينام بعد ~15 دقيقة خمول، وأول فتح بعده بطيء.
+- SQLite على السحابة ممكن تضيع عند إعادة النشر أو النوم — اعمل نسخ احتياطي.
 
-### الخطوات
-1. ارفع المشروع على **GitHub**.
-2. ادخل [Render](https://render.com) → **New** → **Blueprint**.
-3. اختر الريبو (يستخدم [`render.yaml`](render.yaml)).
-4. بعد النشر افتح الرابط مثل `https://wdms-xxxx.onrender.com`.
-5. دخول الأدمن الافتراضي: `admin` / `admin123`.
-
-بديل يدوي: **New Web Service** → Docker → جذر الريبو كـ Docker Context وملف `Dockerfile`.
-
+دخول الأدمن: `admin` / `admin123`  
 فحص الصحة: `GET /api/health`
 
 ## البنية
 
 | الطبقة | التقنية |
 |--------|---------|
-| UI | React + TypeScript + Tailwind (Electron محلياً / ويب على Render) |
+| UI | React + TypeScript + Tailwind |
 | API | ASP.NET Core 8 |
-| Database | SQLite — محلياً `src/WDMS.Api/data/wdms.db` / على السحابة `/app/data/wdms.db` |
+| Database | SQLite |
 
 ## نسخ احتياطي
 
 انسخ ملف `wdms.db` لحفظ كل البيانات.
-

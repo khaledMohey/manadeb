@@ -1,5 +1,5 @@
 # ---- Build React SPA ----
-FROM node:22-alpine AS client
+FROM node:20-alpine AS client
 WORKDIR /src/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci
@@ -20,14 +20,15 @@ COPY src/WDMS.Application/ WDMS.Application/
 COPY src/WDMS.Infrastructure/ WDMS.Infrastructure/
 COPY src/WDMS.Api/ WDMS.Api/
 COPY --from=client /src/client/dist/ WDMS.Api/wwwroot/
-RUN dotnet publish WDMS.Api/WDMS.Api.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish WDMS.Api/WDMS.Api.csproj -c Release -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim AS final
 WORKDIR /app
 RUN mkdir -p /app/data
 COPY --from=build /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV WDMS_DATA_DIR=/app/data
+ENV ASPNETCORE_URLS=http://0.0.0.0:8080
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "export ASPNETCORE_URLS=http://0.0.0.0:${PORT:-8080} && exec dotnet WDMS.Api.dll"]
+CMD ["sh", "-c", "dotnet WDMS.Api.dll --urls http://0.0.0.0:${PORT:-8080}"]
