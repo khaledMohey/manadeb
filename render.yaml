@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: wdms
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: WDMS_DATA_DIR
+        value: /app/data

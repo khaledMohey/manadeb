@@ -1,0 +1,24 @@
+<UserControl x:Class="WDMS.Presentation.Views.RepresentativesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+        <DataGrid Grid.Column="0" ItemsSource="{Binding Representatives}" SelectedItem="{Binding Selected}"
+                  AutoGenerateColumns="False" Margin="0,0,8,0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="الاسم" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="120"/>
+                <DataGridTextColumn Header="سعر الساعة" Binding="{Binding HourlyRate, StringFormat=N2}" Width="90"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+            <StackPanel>
+                <TextBox Text="{Binding EditModel.Name}" Margin="0,4"/><TextBlock Text="الاسم" FontSize="10" Foreground="Gray"/>
+                <TextBox Text="{Binding EditModel.Phone}" Margin="0,8,0,4"/><TextBlock Text="الهاتف" FontSize="10" Foreground="Gray"/>
+                <TextBox Text="{Binding EditModel.HourlyRate}" Margin="0,8,0,4"/><TextBlock Text="سعر الساعة" FontSize="10" Foreground="Gray"/>
+                <Button Content="حفظ" Command="{Binding SaveCommand}" Margin="0,12,0,4"/>
+                <Button Content="جديد" Command="{Binding NewCommand}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

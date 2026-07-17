@@ -1,0 +1,15 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/wwwroot
+**/*.db
+**/electron
+src/WDMS.Presentation
+*.md
+!README.md
+client/node_modules
+client/dist
+client/electron

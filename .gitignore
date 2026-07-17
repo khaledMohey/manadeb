@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+appsettings.Development.json
+*.db
+src/WDMS.Api/wwwroot/
+client/dist/
+client/node_modules/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

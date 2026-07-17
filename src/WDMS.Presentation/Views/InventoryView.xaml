@@ -1,0 +1,22 @@
+<UserControl x:Class="WDMS.Presentation.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource StatCardStyle}">
+        <StackPanel MaxWidth="500" HorizontalAlignment="Right">
+            <TextBlock Text="تسجيل حركة مخزن" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,16"/>
+            <TextBlock Text="المنتج"/>
+            <ComboBox ItemsSource="{Binding Products}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedProduct}" Margin="0,0,0,12"/>
+            <TextBlock Text="نوع الحركة"/>
+            <ComboBox ItemsSource="{Binding TransactionTypes}" SelectedItem="{Binding TransactionType}" Margin="0,0,0,12"/>
+            <TextBlock Text="الكمية"/>
+            <TextBox Text="{Binding Quantity}" Margin="0,0,0,12"/>
+            <TextBlock Text="مرجع"/>
+            <TextBox Text="{Binding Reference}" Margin="0,0,0,12"/>
+            <TextBlock Text="ملاحظات"/>
+            <TextBox Text="{Binding Notes}" Margin="0,0,0,12"/>
+            <Button Content="تسجيل" Command="{Binding RecordCommand}" Background="#4F46E5" Foreground="White" Padding="24,10"/>
+            <TextBlock Text="{Binding StatusMessage}" Foreground="Green" Margin="0,8,0,0"/>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Red"/>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,17 @@
+<UserControl x:Class="WDMS.Presentation.Views.RepSummaryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <Button DockPanel.Dock="Top" Content="تحديث" Command="{Binding LoadCommand}" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+        <DataGrid ItemsSource="{Binding Summaries}" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="المندوب" Binding="{Binding RepresentativeName}" Width="*"/>
+                <DataGridTextColumn Header="أخذ" Binding="{Binding TotalDelivered, StringFormat=N2}" Width="100"/>
+                <DataGridTextColumn Header="باع" Binding="{Binding TotalSold, StringFormat=N2}" Width="100"/>
+                <DataGridTextColumn Header="رجع" Binding="{Binding TotalReturned, StringFormat=N2}" Width="100"/>
+                <DataGridTextColumn Header="حصل" Binding="{Binding TotalCollected, StringFormat=N2}" Width="100"/>
+                <DataGridTextColumn Header="متبقي" Binding="{Binding RemainingOnRep, StringFormat=N2}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

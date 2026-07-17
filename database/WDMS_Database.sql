@@ -1,0 +1,223 @@
+-- Warehouse Distribution Management System (WDMS)
+-- SQL Server Database Script
+
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = N'WDMS_DB')
+    CREATE DATABASE WDMS_DB;
+GO
+
+USE WDMS_DB;
+GO
+
+-- Products
+CREATE TABLE Products (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(200) NOT NULL,
+    Code NVARCHAR(50) NOT NULL UNIQUE,
+    CurrentQuantity DECIMAL(18,3) NOT NULL DEFAULT 0,
+    SalePrice DECIMAL(18,2) NOT NULL DEFAULT 0,
+    PurchasePrice DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Unit NVARCHAR(30) NOT NULL DEFAULT N'قطعة',
+    MinimumStock DECIMAL(18,3) NOT NULL DEFAULT 0,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE InventoryTransactions (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    ProductId INT NOT NULL REFERENCES Products(Id),
+    Type INT NOT NULL,
+    Quantity DECIMAL(18,3) NOT NULL,
+    QuantityBefore DECIMAL(18,3) NOT NULL,
+    QuantityAfter DECIMAL(18,3) NOT NULL,
+    Reference NVARCHAR(100) NULL,
+    Notes NVARCHAR(500) NULL,
+    TransactionDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Representatives (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(200) NOT NULL,
+    Phone NVARCHAR(50) NULL,
+    Address NVARCHAR(300) NULL,
+    HourlyRate DECIMAL(18,2) NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE RepresentativeDeliveries (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    RepresentativeId INT NOT NULL REFERENCES Representatives(Id),
+    DeliveryNumber NVARCHAR(50) NOT NULL UNIQUE,
+    DeliveryDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+    TotalValue DECIMAL(18,2) NOT NULL DEFAULT 0,
+    CollectedAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Status INT NOT NULL DEFAULT 1,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE RepresentativeDeliveryItems (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    DeliveryId INT NOT NULL REFERENCES RepresentativeDeliveries(Id),
+    ProductId INT NOT NULL REFERENCES Products(Id),
+    Quantity DECIMAL(18,3) NOT NULL,
+    UnitPrice DECIMAL(18,2) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE RepresentativeReturns (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    DeliveryId INT NOT NULL UNIQUE REFERENCES RepresentativeDeliveries(Id),
+    ReturnDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+    ReturnedValue DECIMAL(18,2) NOT NULL DEFAULT 0,
+    SoldValue DECIMAL(18,2) NOT NULL DEFAULT 0,
+    CollectedAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    ShortageOrSurplus DECIMAL(18,2) NOT NULL DEFAULT 0,
+    RemainingOnRepresentative DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE RepresentativeReturnItems (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    ReturnId INT NOT NULL REFERENCES RepresentativeReturns(Id),
+    ProductId INT NOT NULL REFERENCES Products(Id),
+    DeliveredQuantity DECIMAL(18,3) NOT NULL,
+    ReturnedQuantity DECIMAL(18,3) NOT NULL,
+    UnitPrice DECIMAL(18,2) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Customers (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(200) NOT NULL,
+    Phone NVARCHAR(50) NULL,
+    Address NVARCHAR(300) NULL,
+    Balance DECIMAL(18,2) NOT NULL DEFAULT 0,
+    CreditLimit DECIMAL(18,2) NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE CustomerPayments (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerId INT NOT NULL REFERENCES Customers(Id),
+    Amount DECIMAL(18,2) NOT NULL,
+    Method INT NOT NULL,
+    PaymentDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+    Reference NVARCHAR(100) NULL,
+    Notes NVARCHAR(500) NULL,
+    IsDirectToWarehouse BIT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Invoices (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    InvoiceNumber NVARCHAR(50) NOT NULL UNIQUE,
+    CustomerId INT NOT NULL REFERENCES Customers(Id),
+    InvoiceDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+    SubTotal DECIMAL(18,2) NOT NULL,
+    Discount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Total DECIMAL(18,2) NOT NULL,
+    PaidAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    PaymentMethod INT NOT NULL,
+    Status INT NOT NULL,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE InvoiceItems (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    InvoiceId INT NOT NULL REFERENCES Invoices(Id),
+    ProductId INT NOT NULL REFERENCES Products(Id),
+    Quantity DECIMAL(18,3) NOT NULL,
+    UnitPrice DECIMAL(18,2) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Attendances (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    RepresentativeId INT NOT NULL REFERENCES Representatives(Id),
+    WorkDate DATE NOT NULL,
+    CheckIn DATETIME2 NULL,
+    CheckOut DATETIME2 NULL,
+    WorkHours DECIMAL(18,2) NOT NULL DEFAULT 0,
+    HourlyRate DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Salaries (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    RepresentativeId INT NOT NULL REFERENCES Representatives(Id),
+    [Year] INT NOT NULL,
+    [Month] INT NOT NULL,
+    TotalHours DECIMAL(18,2) NOT NULL,
+    TotalAmount DECIMAL(18,2) NOT NULL,
+    IsPaid BIT NOT NULL DEFAULT 0,
+    PaidDate DATETIME2 NULL,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Accounts (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(200) NOT NULL,
+    Code NVARCHAR(50) NOT NULL,
+    Type NVARCHAR(50) NOT NULL,
+    Balance DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Description NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Expenses (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Description NVARCHAR(300) NOT NULL,
+    Amount DECIMAL(18,2) NOT NULL,
+    ExpenseDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+    AccountId INT NULL REFERENCES Accounts(Id),
+    Category NVARCHAR(100) NULL,
+    Notes NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NULL,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+INSERT INTO Accounts (Name, Code, Type, Balance, CreatedAt) VALUES
+(N'الصندوق', '1001', 'Asset', 0, GETUTCDATE()),
+(N'المبيعات', '4001', 'Revenue', 0, GETUTCDATE()),
+(N'المشتريات', '5001', 'Expense', 0, GETUTCDATE());
+GO
+
+PRINT N'تم إنشاء قاعدة بيانات WDMS بنجاح';

@@ -1,0 +1,34 @@
+<UserControl x:Class="WDMS.Presentation.Views.CustomersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="280"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <DataGrid Grid.Column="0" ItemsSource="{Binding Customers}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" Margin="0,0,8,0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="الاسم" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance, StringFormat=N2}" Width="90"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <Border Grid.Column="1" Style="{StaticResource StatCardStyle}" Margin="0,0,8,0">
+            <StackPanel>
+                <TextBox Text="{Binding EditModel.Name}" Margin="0,4"/>
+                <TextBox Text="{Binding EditModel.Phone}" Margin="0,8,0,4"/>
+                <Button Content="حفظ" Command="{Binding SaveCommand}"/>
+                <Separator Margin="0,12"/>
+                <TextBlock Text="دفعة"/>
+                <TextBox Text="{Binding PaymentAmount}"/>
+                <Button Content="تسجيل دفعة" Command="{Binding AddPaymentCommand}" Margin="0,8,0,0"/>
+                <Button Content="كشف حساب" Command="{Binding LoadStatementCommand}" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+        <DataGrid Grid.Column="2" ItemsSource="{Binding Statement}" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="تاريخ" Binding="{Binding Date, StringFormat=yyyy-MM-dd}" Width="90"/>
+                <DataGridTextColumn Header="نوع" Binding="{Binding Type}" Width="80"/>
+                <DataGridTextColumn Header="مدين" Binding="{Binding Debit, StringFormat=N2}" Width="70"/>
+                <DataGridTextColumn Header="دائن" Binding="{Binding Credit, StringFormat=N2}" Width="70"/>
+                <DataGridTextColumn Header="رصيد" Binding="{Binding Balance, StringFormat=N2}" Width="70"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

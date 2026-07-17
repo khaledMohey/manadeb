@@ -1,0 +1,61 @@
+<UserControl x:Class="WDMS.Presentation.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Button Content="تحديث" HorizontalAlignment="Left" Margin="0,0,0,12"
+                    Command="{Binding LoadCommand}" Padding="16,8"/>
+            <UniformGrid Columns="4" Margin="0,0,0,16">
+                <Border Style="{StaticResource StatCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="مبيعات اليوم" Foreground="#64748B"/>
+                        <TextBlock Text="{Binding TotalSalesToday, StringFormat=N2}" FontSize="28" FontWeight="Bold" Foreground="#4F46E5"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="تحصيلات اليوم" Foreground="#64748B"/>
+                        <TextBlock Text="{Binding TotalCollectionsToday, StringFormat=N2}" FontSize="28" FontWeight="Bold" Foreground="#0D9488"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="أرباح اليوم" Foreground="#64748B"/>
+                        <TextBlock Text="{Binding TotalProfitToday, StringFormat=N2}" FontSize="28" FontWeight="Bold" Foreground="#16A34A"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="مندوبين نشطين" Foreground="#64748B"/>
+                        <TextBlock Text="{Binding ActiveRepresentatives}" FontSize="28" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource StatCardStyle}">
+                    <TextBlock><Run Text="منتجات ناقصة: "/><Run Text="{Binding LowStockProductsCount}" FontWeight="Bold"/></TextBlock>
+                </Border>
+                <Border Style="{StaticResource StatCardStyle}">
+                    <TextBlock><Run Text="تسليمات مفتوحة: "/><Run Text="{Binding OpenDeliveriesCount}" FontWeight="Bold"/></TextBlock>
+                </Border>
+                <Border Style="{StaticResource StatCardStyle}">
+                    <TextBlock><Run Text="مديونيات العملاء: "/><Run Text="{Binding TotalCustomerDebt, StringFormat=N2}" FontWeight="Bold"/></TextBlock>
+                </Border>
+            </UniformGrid>
+            <Border Style="{StaticResource StatCardStyle}" Margin="8,16,8,8">
+                <StackPanel>
+                    <TextBlock Text="تنبيه: منتجات قاربت على النفاد" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <DataGrid ItemsSource="{Binding LowStockProducts}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="200">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الكود" Binding="{Binding Code}" Width="100"/>
+                            <DataGridTextColumn Header="الاسم" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="الكمية" Binding="{Binding CurrentQuantity}" Width="80"/>
+                            <DataGridTextColumn Header="الحد الأدنى" Binding="{Binding MinimumStock}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" Margin="8"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
