@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:web": "tsc -b && cross-env VITE_BASE=/ vite build && node scripts/copy-web.mjs",
+    "build:vercel": "tsc -b && cross-env VITE_BASE=/ vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "desktop": "npm run build && electron electron/main.cjs",

@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const baseURL = window.wdms?.apiUrl ?? '/api'
+const baseURL = import.meta.env.VITE_API_URL ?? window.wdms?.apiUrl ?? '/api'
 export const api = axios.create({ baseURL })
 
 const TOKEN_KEY = 'wdms_token'

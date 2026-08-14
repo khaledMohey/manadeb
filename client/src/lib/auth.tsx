@@ -5,46 +5,51 @@ import type { AuthUser } from '../types'
 type AuthContextValue = {
   user: AuthUser | null
   loading: boolean
-  login: (username: string, password: string) => Promise<void>
-  logout: () => Promise<void>
+  error: string | null
   isAdmin: boolean
   isRep: boolean
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+const DEFAULT_ADMIN = { username: 'admin', password: 'admin123' }
+
+async function ensureSession(): Promise<AuthUser> {
+  const token = getToken()
+  if (token) {
+    try {
+      return await getData<AuthUser>('/auth/me')
+    } catch {
+      setToken(null)
+    }
+  }
+  const res = await postData<AuthUser>('/auth/login', DEFAULT_ADMIN)
+  setToken(res.token)
+  return res
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const token = getToken()
-    if (!token) {
-      setLoading(false)
-      return
-    }
-    getData<AuthUser>('/auth/me')
+    ensureSession()
       .then(setUser)
-      .catch(() => { setToken(null); setUser(null) })
+      .catch((e: unknown) => {
+        setUser(null)
+        setError(e instanceof Error ? e.message : 'تعذر الاتصال بالخادم')
+      })
       .finally(() => setLoading(false))
   }, [])
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
     loading,
+    error,
     isAdmin: user?.role === 'Admin',
     isRep: user?.role === 'Representative',
-    async login(username, password) {
-      const res = await postData<AuthUser>('/auth/login', { username, password })
-      setToken(res.token)
-      setUser(res)
-    },
-    async logout() {
-      try { await postData('/auth/logout') } catch { /* ignore */ }
-      setToken(null)
-      setUser(null)
-    },
-  }), [user, loading])
+  }), [user, loading, error])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

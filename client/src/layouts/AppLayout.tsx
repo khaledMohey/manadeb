@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Package, ArrowLeftRight, Users, Truck, RotateCcw,
   UserCircle, FileText, Clock, BarChart3, Warehouse,
-  Database, Bell, Wallet, Boxes, LogOut, Menu, X,
+  Database, Bell, Wallet, Boxes, Menu, X,
 } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { useAuth } from '../lib/auth'
@@ -48,8 +48,7 @@ const titles: Record<string, string> = {
 export function AppLayout() {
   const { pathname } = useLocation()
   const title = titles[pathname] ?? 'WDMS'
-  const { user, isAdmin, logout } = useAuth()
-  const navigate = useNavigate()
+  const { user, isAdmin } = useAuth()
   const nav = isAdmin ? adminNav : repNav
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -65,11 +64,6 @@ export function AppLayout() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [sidebarOpen])
-
-  const onLogout = async () => {
-    await logout()
-    navigate('/login')
-  }
 
   return (
     <div className="relative flex h-screen overflow-hidden app-mesh">
@@ -142,19 +136,11 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <div className="relative space-y-2 border-t border-white/10 px-5 py-4">
+        <div className="relative border-t border-white/10 px-5 py-4">
           <div className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2.5 text-[11px] text-slate-400">
             <Database size={14} className="text-emerald-400" />
-            <span>قاعدة بيانات محلية SQLite</span>
+            <span>متصل بالخادم</span>
           </div>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/5 px-3 py-2.5 text-[12px] font-semibold text-slate-300 transition hover:bg-rose-500/20 hover:text-rose-200"
-          >
-            <LogOut size={14} />
-            تسجيل الخروج
-          </button>
         </div>
       </aside>
 
