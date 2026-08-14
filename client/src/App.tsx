@@ -21,14 +21,24 @@ import type { ReactNode } from 'react'
 const qc = new QueryClient()
 
 function Protected({ children, roles }: { children: ReactNode; roles?: Array<'Admin' | 'Representative'> }) {
-  const { user, loading, error } = useAuth()
-  if (loading) return <div className="flex min-h-screen items-center justify-center text-slate-500">جاري التحميل...</div>
+  const { user, loading, error, retry } = useAuth()
+  if (loading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-2 text-slate-500">
+        <p>جاري التحميل...</p>
+        <p className="text-xs text-slate-400">جاري الاتصال بالخادم (قد يستغرق دقيقة على Render المجاني)</p>
+      </div>
+    )
+  }
   if (error || !user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-lg font-bold text-slate-800">تعذر تشغيل النظام</p>
         <p className="max-w-md text-sm text-red-600">{error ?? 'لم يتم العثور على جلسة'}</p>
-        <p className="max-w-md text-xs text-slate-500">تأكد أن الـ API شغال وأن VITE_API_URL مضبوط على Vercel</p>
+        <p className="max-w-md text-xs text-slate-500">افتح https://wdms.onrender.com/api/health أولاً لإيقاظ الـ API، ثم اضغط إعادة المحاولة</p>
+        <button type="button" onClick={retry} className="mt-2 rounded-lg bg-teal-600 px-4 py-2 text-sm text-white hover:bg-teal-700">
+          إعادة المحاولة
+        </button>
       </div>
     )
   }
@@ -38,7 +48,14 @@ function Protected({ children, roles }: { children: ReactNode; roles?: Array<'Ad
 
 function AppRoutes() {
   const { loading, isRep } = useAuth()
-  if (loading) return <div className="flex min-h-screen items-center justify-center text-slate-500">جاري التحميل...</div>
+  if (loading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-2 text-slate-500">
+        <p>جاري التحميل...</p>
+        <p className="text-xs text-slate-400">جاري الاتصال بالخادم...</p>
+      </div>
+    )
+  }
 
   return (
     <Routes>

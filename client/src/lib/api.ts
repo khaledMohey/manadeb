@@ -1,7 +1,18 @@
 import axios from 'axios'
 
 const baseURL = import.meta.env.VITE_API_URL ?? window.wdms?.apiUrl ?? '/api'
-export const api = axios.create({ baseURL })
+export const api = axios.create({ baseURL, timeout: 20_000 })
+
+api.interceptors.response.use(
+  (res) => res,
+  (err: unknown) => {
+    if (axios.isAxiosError(err)) {
+      if (err.code === 'ECONNABORTED') throw new Error('انتهت مهلة الاتصال بالخادم — تأكد أن الـ API شغال')
+      if (!err.response) throw new Error('تعذر الاتصال بالخادم — تحقق من VITE_API_URL أو حالة Render')
+    }
+    throw err
+  },
+)
 
 const TOKEN_KEY = 'wdms_token'
 
