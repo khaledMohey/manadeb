@@ -3,8 +3,8 @@ client/node_modules
 **/bin
 **/obj
 .git
-src
-database
+/src
+/database
 *.db
 client/electron
 client/dist
