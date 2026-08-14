@@ -1,0 +1,12 @@
+node_modules
+client/node_modules
+**/bin
+**/obj
+.git
+src
+database
+*.db
+client/electron
+client/dist
+src/WDMS.Api/wwwroot
+client/src/assets/hero.png
